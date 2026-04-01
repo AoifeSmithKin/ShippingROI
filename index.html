@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lilly Kinsale ROI Calculator</title>
+<style>
+  :root {
+    --lilly-red: #D52B1E;
+    --lilly-red-dark: #A3221A;
+    --lilly-red-deeper: #7A1A13;
+    --lilly-red-light: #E8564B;
+    --lilly-red-pale: #F4A5A0;
+    --lilly-red-wash: #FDF0EF;
+    --lilly-red-glow: rgba(213, 43, 30, 0.12);
+    --bg: #FFFFFF;
+    --card-bg: #FAFAFA;
+    --card-border: #F0E0DE;
+    --text: #1A1A1A;
+    --text-muted: #5C5C5C;
+    --text-dim: #8C8C8C;
+    --white: #FFFFFF;
+    --time-blue: #2563EB;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Arial Black', 'Arial Bold', Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .bg-pattern {
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(213, 43, 30, 0.03) 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(213, 43, 30, 0.02) 0%, transparent 40%),
+      linear-gradient(rgba(213, 43, 30, 0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(213, 43, 30, 0.015) 1px, transparent 1px);
+    background-size: 100%, 100%, 80px 80px, 80px 80px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s ease-out;
+  }
+
+  .lilly-logo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .lilly-mark {
+    width: auto;
+    padding: 0 12px;
+    height: 40px;
+    background: var(--lilly-red);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+    font-size: 18px;
+    font-style: italic;
+    box-shadow: 0 2px 8px rgba(213, 43, 30, 0.3);
+  }
+
+  .lilly-wordmark {
+    font-family: 'Times New Roman', Times, serif;
+    font-weight: bold;
+    font-size: 18px;
+    color: var(--lilly-red);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--lilly-red-glow);
+    border: 1px solid rgba(213, 43, 30, 0.2);
+    color: var(--lilly-red);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: clamp(30px, 5vw, 50px);
+    font-weight: bold;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    color: var(--lilly-red-dark);
+  }
+
+  h1 span { color: var(--lilly-red); }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: normal;
+    font-size: 16px;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  /* Layout */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 32px;
+    animation: fadeUp 0.8s ease-out both;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+
+  .card:nth-child(2) { animation-delay: 0.15s; }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-label .icon {
+    width: 20px;
+    height: 20px;
+    background: var(--lilly-red);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: white;
+  }
+
+  /* Input Groups */
+  .input-group { margin-bottom: 28px; }
+  .input-group:last-child { margin-bottom: 0; }
+
+  .input-group label {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .input-group .hint {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .range-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2px;
+  }
+
+  .range-value {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--lilly-red-dark);
+  }
+
+  .range-unit {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: var(--text-dim);
+    font-weight: normal;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: #E8E0DF;
+    outline: none;
+    margin-top: 8px;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--lilly-red);
+    cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(213, 43, 30, 0.15), 0 2px 6px rgba(213, 43, 30, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(213, 43, 30, 0.18), 0 3px 10px rgba(213, 43, 30, 0.35);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--lilly-red);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 0 4px rgba(213, 43, 30, 0.15), 0 2px 6px rgba(213, 43, 30, 0.3);
+  }
+
+  /* Results Card */
+  .results-card {
+    background: var(--white);
+    border: 1px solid var(--card-border);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(213, 43, 30, 0.06);
+  }
+
+  .results-card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--lilly-red-deeper), var(--lilly-red), var(--lilly-red-light));
+  }
+
+  .result-item {
+    padding: 18px 0;
+    border-bottom: 1px solid #F5EEED;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .result-item:last-child { border-bottom: none; }
+
+  .result-label {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .result-label .abbr {
+    font-size: 11px;
+    font-weight: normal;
+    color: var(--text-dim);
+    font-style: italic;
+  }
+
+  .result-value {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 26px;
+    font-weight: bold;
+    text-align: right;
+  }
+
+  .result-value.money { color: var(--lilly-red); }
+  .result-value.time { color: var(--time-blue); }
+
+  .result-value .unit {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    color: var(--text-dim);
+    margin-left: 4px;
+  }
+
+  /* ROI Highlight */
+  .roi-highlight {
+    margin-top: 24px;
+    background: var(--lilly-red-wash);
+    border: 1px solid rgba(213, 43, 30, 0.12);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .roi-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--lilly-red);
+    margin-bottom: 4px;
+  }
+
+  .roi-sublabel {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: normal;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .roi-number {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 64px;
+    font-weight: bold;
+    color: var(--lilly-red);
+    line-height: 1;
+    transition: all 0.3s;
+  }
+
+  .roi-suffix {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 24px;
+    color: var(--lilly-red);
+  }
+
+  .roi-context {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 13px;
+    font-weight: normal;
+    color: var(--text-muted);
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+
+  .roi-context strong {
+    color: var(--lilly-red);
+    font-weight: 900;
+  }
+
+  /* Bar */
+  .bar-section { margin-top: 24px; }
+
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .bar-track {
+    height: 10px;
+    background: #F2E6E5;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lilly-red-dark), var(--lilly-red), var(--lilly-red-light));
+    border-radius: 5px;
+    transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+  }
+
+  .bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35));
+    border-radius: 0 5px 5px 0;
+  }
+
+  .bar-fill.negative {
+    background: linear-gradient(90deg, #8C8C8C, #AAAAAA);
+  }
+
+  /* CTA */
+  .cta-strip {
+    margin-top: 24px;
+    text-align: center;
+    animation: fadeUp 0.8s ease-out 0.3s both;
+  }
+
+  .verdict {
+    display: inline-block;
+    padding: 12px 28px;
+    border-radius: 10px;
+    font-weight: 900;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    transition: all 0.4s;
+  }
+
+  .verdict.go {
+    background: var(--lilly-red-glow);
+    border: 1.5px solid rgba(213, 43, 30, 0.25);
+    color: var(--lilly-red);
+  }
+
+  .verdict.maybe {
+    background: rgba(213, 120, 30, 0.08);
+    border: 1.5px solid rgba(213, 120, 30, 0.2);
+    color: #B87318;
+  }
+
+  .verdict.nope {
+    background: rgba(140, 140, 140, 0.08);
+    border: 1.5px solid rgba(140, 140, 140, 0.2);
+    color: #666;
+  }
+
+  .payback {
+    margin-top: 14px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: normal;
+    color: var(--text-muted);
+  }
+
+  .payback strong { color: var(--text); }
+
+  /* Tooltip */
+  .tooltip-trigger {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--lilly-red-glow);
+    color: var(--lilly-red);
+    font-size: 10px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 16px;
+    cursor: help;
+    position: relative;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+
+  .tooltip-trigger:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--white);
+    color: var(--text-muted);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    font-weight: normal;
+    padding: 8px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    z-index: 10;
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #F0E0DE;
+    animation: fadeUp 0.8s ease-out 0.4s both;
+  }
+
+  .footer-text {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: normal;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 500px) {
+    .container { padding: 24px 16px 48px; }
+    .card { padding: 24px; }
+    .roi-number { font-size: 48px; }
+    .range-value { font-size: 26px; }
+    .result-value { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-pattern"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="lilly-logo-bar">
+      <div class="lilly-mark">Lilly</div>
+      <div class="lilly-wordmark">Kinsale</div>
+    </div>
+    <div class="badge">Shipping Automation</div>
+    <h1>What Are Manual Tasks<br><span>Really Costing You?</span></h1>
+    <p class="subtitle">Slide the inputs below to see how much time and money you could reclaim with a one-time €5,000 automation investment.</p>
+  </div>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <div class="card">
+      <div class="card-label">
+        <span class="icon">▸</span>
+        Your Numbers
+      </div>
+
+      <div class="input-group">
+        <div class="range-display">
+          <label for="rate">Hourly Rate</label>
+          <div><span class="range-value" id="rateVal">€75</span></div>
+        </div>
+        <div class="hint">What your time is worth per hour (or what you'd pay someone)</div>
+        <input type="range" id="rate" min="15" max="500" value="75" step="5">
+      </div>
+
+      <div class="input-group">
+        <div class="range-display">
+          <label for="hours">Hours / Week on Manual Tasks</label>
+          <div><span class="range-value" id="hoursVal">15</span> <span class="range-unit">hrs</span></div>
+        </div>
+        <div class="hint">Time spent on repetitive, rules-based work each week</div>
+        <input type="range" id="hours" min="1" max="60" value="15" step="1">
+      </div>
+
+      <div class="input-group">
+        <div class="range-display">
+          <label for="weeks">Working Weeks / Year</label>
+          <div><span class="range-value" id="weeksVal">48</span> <span class="range-unit">wks</span></div>
+        </div>
+        <div class="hint">Typical range: 48–50 (accounting for holidays)</div>
+        <input type="range" id="weeks" min="20" max="52" value="48" step="1">
+      </div>
+
+      <div class="input-group" style="margin-top:8px; padding-top:20px; border-top: 1px solid #F0E0DE;">
+        <div class="range-display">
+          <label for="efficiency">Automation Efficiency
+            <span class="tooltip-trigger" data-tip="% of manual tasks AI can realistically handle">?</span>
+          </label>
+          <div><span class="range-value" id="effVal">70</span><span class="range-unit">%</span></div>
+        </div>
+        <div class="hint">Conservative: 50% · Typical: 70% · Aggressive: 90%</div>
+        <input type="range" id="efficiency" min="30" max="95" value="70" step="5">
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card results-card">
+      <div class="card-label">
+        <span class="icon">◆</span>
+        Your Results
+      </div>
+
+      <div class="result-item">
+        <span class="result-label">
+          Annual Cost of Manual Tasks
+          <span class="abbr">Hourly Rate × Hrs/Wk × Wks/Yr</span>
+        </span>
+        <span class="result-value money" id="annualCost">€54,000</span>
+      </div>
+
+      <div class="result-item">
+        <span class="result-label">
+          Estimated Time Saved
+          <span class="abbr">Hrs/Wk × Efficiency % × Wks/Yr</span>
+        </span>
+        <span class="result-value money" id="timeSaved">504<span class="unit">hrs/yr</span></span>
+      </div>
+
+      <div class="result-item">
+        <span class="result-label">
+          Estimated Annual Savings
+          <span class="abbr">Annual Cost × Efficiency %</span>
+        </span>
+        <span class="result-value money" id="annualSavings">€37,800</span>
+      </div>
+
+      <div class="bar-section">
+        <div class="bar-label">
+          <span>€5,000 investment</span>
+          <span id="barSavingsLabel">€37,800 saved</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="savingsBar" style="width:87%"></div>
+        </div>
+      </div>
+
+      <div class="roi-highlight">
+        <div class="roi-label">Return on Investment (ROI)</div>
+        <div class="roi-sublabel">(Savings − Investment) ÷ Investment × 100</div>
+        <div class="roi-number" id="roiNumber">656<span class="roi-suffix">%</span></div>
+        <div class="roi-context" id="roiContext">
+          Every <strong>€1</strong> you invest returns <strong>€7.56</strong>
+        </div>
+      </div>
+
+      <div class="cta-strip">
+        <div class="verdict go" id="verdict">🚀 This is a no-brainer.</div>
+        <div class="payback" id="payback">
+          Payback period: <strong id="paybackTime">~2.4 weeks</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-text">© 2026 Eli Lilly and Company. All rights reserved.</div>
+    <div class="footer-text" style="margin-top: 8px;">Please email <a href="mailto:DigiApps@elililly.onmicrosoft.com?subject=ShipROICalc%3A" style="color: var(--lilly-red); font-weight: 900; text-decoration: none; border-bottom: 1px solid rgba(213,43,30,0.3);">DigiApps@elililly.onmicrosoft.com</a> for any support queries.
+      <button id="copyEmailBtn" onclick="copyEmail()" style="
+        display: inline-block;
+        margin-left: 8px;
+        padding: 4px 12px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 11px;
+        font-weight: 900;
+        color: var(--lilly-red);
+        background: var(--lilly-red-glow);
+        border: 1px solid rgba(213,43,30,0.2);
+        border-radius: 6px;
+        cursor: pointer;
+        vertical-align: middle;
+        transition: background 0.2s;
+      ">Copy Email</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const rate = $('rate');
+  const hours = $('hours');
+  const weeks = $('weeks');
+  const efficiency = $('efficiency');
+  const INVESTMENT = 5000;
+
+  function fmt(n) {
+    return '€' + Math.round(n).toLocaleString('en-IE');
+  }
+
+  function calculate() {
+    const r = +rate.value;
+    const h = +hours.value;
+    const w = +weeks.value;
+    const e = +efficiency.value / 100;
+
+    const annualCost = r * h * w;
+    const timeSaved = h * e * w;
+    const annualSavings = annualCost * e;
+    const roi = ((annualSavings - INVESTMENT) / INVESTMENT) * 100;
+    const returnPerEuro = annualSavings / INVESTMENT;
+    const paybackWeeks = (INVESTMENT / (annualSavings / w));
+
+    $('rateVal').textContent = '€' + r;
+    $('hoursVal').textContent = h;
+    $('weeksVal').textContent = w;
+    $('effVal').textContent = Math.round(e * 100);
+
+    $('annualCost').textContent = fmt(annualCost);
+    $('timeSaved').innerHTML = Math.round(timeSaved) + '<span class="unit">hrs/yr</span>';
+    $('annualSavings').textContent = fmt(annualSavings);
+
+    const barPct = Math.min((annualSavings / (annualSavings + INVESTMENT)) * 100, 98);
+    const bar = $('savingsBar');
+    bar.style.width = barPct + '%';
+    bar.className = 'bar-fill' + (roi < 0 ? ' negative' : '');
+    $('barSavingsLabel').textContent = fmt(annualSavings) + ' saved';
+
+    $('roiNumber').innerHTML = Math.round(roi) + '<span class="roi-suffix">%</span>';
+    $('roiContext').innerHTML = `Every <strong>€1</strong> you invest returns <strong>€${returnPerEuro.toFixed(2)}</strong>`;
+
+    const v = $('verdict');
+    if (roi >= 200) {
+      v.textContent = '🚀 This is a no-brainer.';
+      v.className = 'verdict go';
+    } else if (roi >= 50) {
+      v.textContent = '👍 Strong investment — well worth it.';
+      v.className = 'verdict go';
+    } else if (roi >= 0) {
+      v.textContent = '🤔 Modest return — still pays for itself.';
+      v.className = 'verdict maybe';
+    } else {
+      v.textContent = '⚠️ May not justify the cost at this level.';
+      v.className = 'verdict nope';
+    }
+
+    if (annualSavings > 0) {
+      if (paybackWeeks < 1) {
+        $('paybackTime').textContent = '< 1 week';
+      } else if (paybackWeeks < 52) {
+        $('paybackTime').textContent = '~' + paybackWeeks.toFixed(1) + ' weeks';
+      } else {
+        $('paybackTime').textContent = '~' + (paybackWeeks / 52).toFixed(1) + ' years';
+      }
+    } else {
+      $('paybackTime').textContent = 'N/A';
+    }
+  }
+
+  [rate, hours, weeks, efficiency].forEach(el => {
+    el.addEventListener('input', calculate);
+  });
+
+  calculate();
+
+  function copyEmail() {
+    const email = 'DigiApps@elililly.onmicrosoft.com';
+    const btn = document.getElementById('copyEmailBtn');
+    navigator.clipboard.writeText(email).then(() => {
+      btn.textContent = '✓ Copied!';
+      btn.style.background = 'rgba(213,43,30,0.2)';
+      setTimeout(() => {
+        btn.textContent = 'Copy Email';
+        btn.style.background = '';
+      }, 2000);
+    }).catch(() => {
+      // Fallback for environments where clipboard API is blocked
+      const ta = document.createElement('textarea');
+      ta.value = email;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = '✓ Copied!';
+      btn.style.background = 'rgba(213,43,30,0.2)';
+      setTimeout(() => {
+        btn.textContent = 'Copy Email';
+        btn.style.background = '';
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
